@@ -35,30 +35,21 @@ namespace ETravelApi.Controllers
         public async Task<IActionResult> AddToCart(int packageId)
         {
             var user = await GetCurrentUserAsync();
-            if (user == null)
+
+            if (user == null || user.CustomerData == null)
             {
                 return Unauthorized();
             }
 
-            var existingCartItem = await _context.CartItem
-                .FirstOrDefaultAsync(c => c.ProductId == packageId && c.CustomerDataId == user.CustomerData.CustomerDataId);
-
-            if (existingCartItem != null)
+            _context.CartItem.Add(new CartItem
             {
-                existingCartItem.Quantity++; // যদি পণ্য আগে থেকেই থাকে তাহলে শুধু সংখ্যা বাড়বে
-            }
-            else
-            {
-                _context.CartItem.Add(new CartItem
-                {
-                    ProductId = packageId,
-                    Quantity = 1,
-                    CustomerDataId = user.CustomerData.CustomerDataId
-                });
-            }
-
+                ProductId = packageId,
+                Quantity = 1,
+                CustomerDataId = user.CustomerData.CustomerDataId
+            });
             await _context.SaveChangesAsync();
-            return Ok(new { title = "Added to the cart", message = "The package has been successfully added to the cart" });
+
+            return Ok(new JsonResult(new { title = "Added to the cart", message = "The package has been successfully added to the cart" }));
         }
 
 
@@ -72,7 +63,7 @@ namespace ETravelApi.Controllers
             {
                 return Unauthorized();
             }
-            var cartItem = _context.CartItem.FirstOrDefault(m => m.CartItemId == cartItemId && m.CustomerDataId == user.CustomerData.CustomerDataId);
+            var cartItem = _context.CartItem.SingleOrDefault(m => m.CartItemId == cartItemId && m.CustomerDataId == user.CustomerData.CustomerDataId);
             if (cartItem == null)
             {
                 return NotFound();
@@ -92,7 +83,7 @@ namespace ETravelApi.Controllers
             {
                 return Unauthorized();
             }
-            var cartItem = _context.CartItem.FirstOrDefault(m => m.CartItemId == cartItemId && m.CustomerDataId == user.CustomerData.CustomerDataId);
+            var cartItem = _context.CartItem.SingleOrDefault(m => m.CartItemId == cartItemId && m.CustomerDataId == user.CustomerData.CustomerDataId);
             if (cartItem == null)
             {
                 return NotFound();
@@ -102,8 +93,6 @@ namespace ETravelApi.Controllers
             return Ok(new JsonResult(new { title = "Increased quantity", message = "The quantity has been successfully increased" }));
         }
 
-
-
         [HttpGet("decre")]
         public async Task<IActionResult> DecreaseQuantity(int cartItemId)
         {
@@ -112,7 +101,7 @@ namespace ETravelApi.Controllers
             {
                 return Unauthorized();
             }
-            var cartItem = _context.CartItem.FirstOrDefault(m => m.CartItemId == cartItemId && m.CustomerDataId == user.CustomerData.CustomerDataId);
+            var cartItem = _context.CartItem.SingleOrDefault(m => m.CartItemId == cartItemId && m.CustomerDataId == user.CustomerData.CustomerDataId);
             if (cartItem == null)
             {
                 return NotFound();
@@ -133,6 +122,11 @@ namespace ETravelApi.Controllers
         {
             var package = _context.Packages.AsNoTracking().FirstOrDefault(m => m.PackageId == packageId);
 
+            if (package == null)
+            {
+                return 0;
+            }
+
             return package.Price * quantity;
         }
 
@@ -140,17 +134,20 @@ namespace ETravelApi.Controllers
         [HttpGet("cart-price")]
         public async Task<float> CartPriceAsync()
         {
-            var user = await _context.Users
-                .Include(u => u.CustomerData)
-                .ThenInclude(cd => cd.Cart)
-                .FirstOrDefaultAsync(u => u.Id == User.FindFirstValue(ClaimTypes.NameIdentifier));
+            float cartPrice = 0;
+            var user = await GetCurrentUserAsync();
 
-            if (user == null || user.CustomerData?.Cart == null)
+            if (user == null || user.CustomerData == null)
             {
                 return 0;
             }
 
-            return user.CustomerData.Cart.Sum(item => CartItemsPrice(item.ProductId, item.Quantity));
+            foreach (var item in user.CustomerData.Cart)
+            {
+                cartPrice += CartItemsPrice(item.ProductId, item.Quantity);
+            }
+
+            return cartPrice;
         }
 
 
@@ -161,19 +158,30 @@ namespace ETravelApi.Controllers
 
         private async Task<User?> GetCurrentUserAsync()
         {
-            string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userId == null) return null;
+            // Get the user ID of the currently logged-in user
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            return await _userManager.Users
-                .Include(u => u.CustomerData)
-                .FirstOrDefaultAsync(u => u.Id == userId);
+            if (userId == null)
+            {
+                return null;
+            }
+
+            // Retrieve the User object from the database
+            var user = await _userManager.FindByIdAsync(userId);
+
+            return user;
         }
 
 
 
-        public float CartItemsPrice(int packageId, int quantity)
+        private float CartItemsPrice(int packageId, int quantity)
         {
             var package = _context.Packages.AsNoTracking().FirstOrDefault(m => m.PackageId == packageId);
+
+            if (package == null)
+            {
+                return 0;
+            }
 
             return package.Price * quantity;
         }

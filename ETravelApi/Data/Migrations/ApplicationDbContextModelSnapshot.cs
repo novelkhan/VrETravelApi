@@ -22,6 +22,30 @@ namespace ETravelApi.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ETravelApi.Models.Customer.CartItem", b =>
+                {
+                    b.Property<int>("CartItemId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CartItemId"));
+
+                    b.Property<int>("CustomerDataId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("CartItemId");
+
+                    b.HasIndex("CustomerDataId");
+
+                    b.ToTable("CartItem");
+                });
+
             modelBuilder.Entity("ETravelApi.Models.Customer.CustomerData", b =>
                 {
                     b.Property<int>("CustomerDataId")
@@ -404,6 +428,15 @@ namespace ETravelApi.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ETravelApi.Models.Customer.CartItem", b =>
+                {
+                    b.HasOne("ETravelApi.Models.Customer.CustomerData", null)
+                        .WithMany("Cart")
+                        .HasForeignKey("CustomerDataId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ETravelApi.Models.Customer.CustomerData", b =>
                 {
                     b.HasOne("ETravelApi.Models.User", null)
@@ -504,6 +537,8 @@ namespace ETravelApi.Data.Migrations
 
             modelBuilder.Entity("ETravelApi.Models.Customer.CustomerData", b =>
                 {
+                    b.Navigation("Cart");
+
                     b.Navigation("CustomerFiles");
                 });
 

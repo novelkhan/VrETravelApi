@@ -207,9 +207,12 @@ public class CartController : ControllerBase
 
     private byte[] GetProductImage(int packageId)
     {
-        var package = _context.Packages
-            .AsNoTracking()
-            .FirstOrDefault(m => m.PackageId == packageId);
+        //var package = _context.Packages.Include(pd => pd.PackageData)
+        //    .AsNoTracking()
+        //    .FirstOrDefault(m => m.PackageId == packageId);
+        var package = _context.Packages.Include(pd => pd.PackageData) // Include package details
+                .ThenInclude(pd => pd.PackageImages) // Include associated images
+                .FirstOrDefault(p => p.PackageId == packageId);
 
         if (package == null)
         {

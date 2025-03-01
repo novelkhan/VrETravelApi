@@ -26,7 +26,6 @@ public class CartController : ControllerBase
 
     [HttpGet("cart-items")]
     public async Task<IActionResult> CartItems()
-    
     {
         var user = await GetCurrentUserAsync();
         if (user == null || user.CustomerData == null)

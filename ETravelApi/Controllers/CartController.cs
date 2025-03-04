@@ -35,11 +35,11 @@ public class CartController : ControllerBase
 
         var cartItems = user.CustomerData.Cart.Select(item => new
         {
-            id = item.CartItemId,
-            name = GetProductName(item.ProductId),
-            price = GetProductPrice(item.ProductId),
-            quantity = item.Quantity,
-            imageUrl = GetProductImage(item.ProductId)
+            cartItemId = item.CartItemId,
+            productName = GetProductName(item.ProductId),
+            productPrice = GetProductPrice(item.ProductId),
+            productQuantity = item.Quantity,
+            productImageSRC = GetProductImage(item.ProductId)
         }).ToList();
 
         return Ok(cartItems);
@@ -92,7 +92,7 @@ public class CartController : ControllerBase
         }
 
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Item added/updated successfully!" });
+        return Ok(new { title = "Added to the cart", message = "Item added/updated successfully!" });
     }
 
 
@@ -117,7 +117,7 @@ public class CartController : ControllerBase
         _context.CartItem.Remove(cartItem);
         await _context.SaveChangesAsync();
 
-        return Ok(new { message = "The package has been successfully removed from the cart" });
+        return Ok(new { title = "Item is removed from the cart", message = "The package has been successfully removed from the cart" });
     }
 
     [HttpGet("incre")]
@@ -137,7 +137,7 @@ public class CartController : ControllerBase
 
         cartItem.Quantity++;
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Quantity increased successfully" });
+        return Ok(new { title = "Quantity Increased", message = "Quantity increased successfully" });
     }
 
     [HttpGet("decre")]
@@ -159,10 +159,10 @@ public class CartController : ControllerBase
         {
             cartItem.Quantity--;
             await _context.SaveChangesAsync();
-            return Ok(new { message = "Quantity decreased successfully" });
+            return Ok(new { title = "Quantity decreased", message = "Quantity decreased successfully" });
         }
 
-        return BadRequest(new { message = "Quantity cannot be less than 1" });
+        return BadRequest(new { title = "Failed to decreased quantity", message = "Quantity cannot be less than 1" });
     }
 
     [HttpGet("cart-price")]
@@ -185,10 +185,12 @@ public class CartController : ControllerBase
 
     private async Task<User> GetCurrentUserAsync()
     {
+        #pragma warning disable CS8603 // Possible null reference return.
         return await _userManager.Users
             .Include(u => u.CustomerData) // Ensure CustomerData is loaded
             .ThenInclude(cd => cd.Cart)   // Ensure Cart is loaded
             .FirstOrDefaultAsync(u => u.Id == User.FindFirstValue(ClaimTypes.NameIdentifier));
+        #pragma warning restore CS8603 // Possible null reference return.
     }
 
 

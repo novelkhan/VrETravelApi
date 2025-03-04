@@ -289,35 +289,43 @@ namespace ETravelApi.Controllers
             #pragma warning restore CS8603 // Possible null reference return.
         }
 
-        private async Task RemoveFromCart(int cartItemId)
+        private async Task<IActionResult> RemoveFromCart(int cartItemId)
         {
             try
             {
+                // Validate input
+                if (cartItemId <= 0)
+                {
+                    return BadRequest("Invalid cart item ID.");
+                }
+
+                // Get current user
                 var user = await GetCurrentUserAsync();
                 if (user == null || user.CustomerData == null)
                 {
-                    Console.WriteLine("User or CustomerData is null.");
-                    return;
+                    return Unauthorized("User not found or customer data is missing.");
                 }
 
+                // Find the cart item
                 var cartItem = await _context.CartItem
                     .SingleOrDefaultAsync(m => m.CartItemId == cartItemId && m.CustomerDataId == user.CustomerData.CustomerDataId);
 
                 if (cartItem == null)
                 {
-                    Console.WriteLine($"CartItem with ID {cartItemId} not found for the current user.");
-                    return;
+                    return NotFound("Cart item not found.");
                 }
 
+                // Remove the cart item
                 _context.CartItem.Remove(cartItem);
                 await _context.SaveChangesAsync();
 
-                Console.WriteLine($"CartItem with ID {cartItemId} removed successfully.");
+                return Ok(new { message = "Cart item removed successfully." });
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"An error occurred while removing cart item: {ex.Message}");
-                Console.WriteLine($"Stack Trace: {ex.StackTrace}");
+                // Log the error (optional: you can log it to a file or database if needed)
+                // For now, we are returning a generic error message
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while processing your request.");
             }
         }
 

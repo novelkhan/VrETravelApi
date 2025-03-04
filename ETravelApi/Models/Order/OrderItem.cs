@@ -10,7 +10,7 @@ namespace ETravelApi.Models.Order
         public int OrderItemId { get; set; }
         public int ProductId { get; set; }
         public string ProductName { get; set; }
-        public byte[] ProductImage { get; set; }
+        public byte[]? ProductImage { get; set; }
         public int Quantity { get; set; }
         public float PerUnitPrice { get; set; }
         public float TotalPrice { get; set; }

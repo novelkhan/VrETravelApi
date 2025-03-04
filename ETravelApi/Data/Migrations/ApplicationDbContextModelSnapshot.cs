@@ -149,7 +149,6 @@ namespace ETravelApi.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<byte[]>("ProductImage")
-                        .IsRequired()
                         .HasColumnType("varbinary(max)");
 
                     b.Property<string>("ProductName")

@@ -119,7 +119,7 @@ namespace ETravelApi.Controllers
             //await RemoveFromCart(selectedCartItemsId);
             foreach (var cartItemId in selectedCartItemsId)
             {
-                RemoveFromCart(cartItemId);
+                await RemoveFromCart(cartItemId);
             }
 
             return Ok(new { message = "Order placed successfully.", orderId = order.OrderId });
@@ -291,18 +291,34 @@ namespace ETravelApi.Controllers
 
         private async Task RemoveFromCart(int cartItemId)
         {
-            var user = await GetCurrentUserAsync();
-            if (user == null)
+            try
             {
-                return;
+                var user = await GetCurrentUserAsync();
+                if (user == null || user.CustomerData == null)
+                {
+                    Console.WriteLine("User or CustomerData is null.");
+                    return;
+                }
+
+                var cartItem = await _context.CartItem
+                    .SingleOrDefaultAsync(m => m.CartItemId == cartItemId && m.CustomerDataId == user.CustomerData.CustomerDataId);
+
+                if (cartItem == null)
+                {
+                    Console.WriteLine($"CartItem with ID {cartItemId} not found for the current user.");
+                    return;
+                }
+
+                _context.CartItem.Remove(cartItem);
+                await _context.SaveChangesAsync();
+
+                Console.WriteLine($"CartItem with ID {cartItemId} removed successfully.");
             }
-            var cartItem = _context.CartItem.SingleOrDefault(m => m.CartItemId == cartItemId && m.CustomerDataId == user.CustomerData.CustomerDataId);
-            if (cartItem == null)
+            catch (Exception ex)
             {
-                return;
+                Console.WriteLine($"An error occurred while removing cart item: {ex.Message}");
+                Console.WriteLine($"Stack Trace: {ex.StackTrace}");
             }
-            _context.CartItem.Remove(cartItem);
-            await _context.SaveChangesAsync();
         }
 
         private float GetProductPrice(int packageId)

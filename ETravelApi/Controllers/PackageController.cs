@@ -16,7 +16,7 @@ using System.IO;
 
 namespace ETravelApi.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class PackageController : ControllerBase
@@ -30,7 +30,7 @@ namespace ETravelApi.Controllers
 
 
 
-
+        [Authorize(Roles = "Admin")]
         [HttpPost("add-package")]
         public async Task<IActionResult> AddPackage([FromBody]AddPackageDto addPackageDto)
         {
@@ -98,6 +98,7 @@ namespace ETravelApi.Controllers
         // PUT: api/package/package/5
         // Endpoint to update an existing package by its ID
         // Protect against overposting attacks by limiting input to expected fields
+        [Authorize(Roles = "Admin")]
         [HttpPut("package/{id}")]
         public async Task<IActionResult> PutPackage(int id, [FromForm] Package package)
         {

@@ -207,22 +207,28 @@ namespace ETravelApi.Controllers
 
 
 
-
         //[HttpPost("order-details")]
-        //public async Task<IActionResult> OrderDetails(int orderId)
+        //public async Task<IActionResult> OrderDetails([FromBody] OrderDetailsRequest request)
         //{
+        //    if (request == null || request.OrderId <= 0)
+        //    {
+        //        return BadRequest("Invalid order ID.");
+        //    }
+
         //    var user = await GetCurrentUserAsync();
         //    if (user == null)
         //    {
         //        return Unauthorized();
         //    }
+
         //    var order = _context.Orders
         //        .Include(o => o.OrderItems)
-        //        .FirstOrDefault(o => o.OrderId == orderId && o.CustomerId == user.Id);
+        //        .FirstOrDefault(o => o.OrderId == request.OrderId && o.CustomerId == user.Id);
         //    if (order == null)
         //    {
         //        return NotFound();
         //    }
+
         //    var orderDetails = new
         //    {
         //        orderId = order.OrderId,
@@ -244,68 +250,28 @@ namespace ETravelApi.Controllers
         //    return Ok(orderDetails);
         //}
 
-
-
-        //[HttpPost("order-details")]
-        //public async Task<IActionResult> OrderDetails([FromBody] int orderId)
+        //public class OrderDetailsRequest
         //{
-        //    var user = await GetCurrentUserAsync();
-        //    if (user == null)
-        //    {
-        //        return Unauthorized();
-        //    }
-        //    var order = _context.Orders
-        //        .Include(o => o.OrderItems)
-        //        .FirstOrDefault(o => o.OrderId == orderId && o.CustomerId == user.Id);
-        //    if (order == null)
-        //    {
-        //        return NotFound();
-        //    }
-        //    var orderDetails = new
-        //    {
-        //        orderId = order.OrderId,
-        //        orderDate = order.OrderDate,
-        //        totalAmount = order.TotalAmount,
-        //        isPaid = order.IsPaid,
-        //        isShipped = order.IsShipped,
-        //        shippingDate = order.ShippingDate,
-        //        orderItems = order.OrderItems.Select(oi => new
-        //        {
-        //            productId = oi.ProductId,
-        //            productName = oi.ProductName,
-        //            productImage = oi.ProductImage,
-        //            quantity = oi.Quantity,
-        //            perUnitPrice = oi.PerUnitPrice,
-        //            totalPrice = oi.TotalPrice
-        //        }).ToList()
-        //    };
-        //    return Ok(orderDetails);
+        //    public int OrderId { get; set; }
         //}
 
 
 
-        [HttpPost("order-details")]
-        public async Task<IActionResult> OrderDetails([FromBody] OrderDetailsRequest request)
+        [HttpGet("order-details/{orderId}")]
+        public async Task<IActionResult> OrderDetails(int orderId)
         {
-            if (request == null || request.OrderId <= 0)
-            {
-                return BadRequest("Invalid order ID.");
-            }
-
             var user = await GetCurrentUserAsync();
             if (user == null)
             {
                 return Unauthorized();
             }
-
             var order = _context.Orders
                 .Include(o => o.OrderItems)
-                .FirstOrDefault(o => o.OrderId == request.OrderId && o.CustomerId == user.Id);
+                .FirstOrDefault(o => o.OrderId == orderId && o.CustomerId == user.Id);
             if (order == null)
             {
                 return NotFound();
             }
-
             var orderDetails = new
             {
                 orderId = order.OrderId,
@@ -325,11 +291,6 @@ namespace ETravelApi.Controllers
                 }).ToList()
             };
             return Ok(orderDetails);
-        }
-
-        public class OrderDetailsRequest
-        {
-            public int OrderId { get; set; }
         }
 
 

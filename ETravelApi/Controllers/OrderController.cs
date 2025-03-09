@@ -8,8 +8,12 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Headers;
+using System.Net.Http;
 using System.Security.Claims;
+using System.Text;
 using System.Threading.Tasks;
+using System.Net.Http.Json;
 
 namespace ETravelApi.Controllers
 {
@@ -422,5 +426,218 @@ namespace ETravelApi.Controllers
 
             return package.PackageData.PackageImages.FirstOrDefault()?.filebytes;
         }
+
+
+
+
+
+
+
+
+        ///////////////////////////Codes for bKash payment start//////////////////////////////
+        ///                 Just replace the previous CartCkeckout method                  ///
+        ///////////////////////////Codes for bKash payment start//////////////////////////////
+
+
+        //[HttpPost("cart-checkout")]
+        //public async Task<IActionResult> CartCheckout([FromBody] int[] selectedCartItemsId)
+        //{
+        //    var user = await GetCurrentUserAsync();
+        //    if (user == null || user.CustomerData == null)
+        //    {
+        //        return Unauthorized();
+        //    }
+
+        //    var selectedCartItems = user.CustomerData.Cart
+        //        .Where(item => selectedCartItemsId.Contains(item.CartItemId))
+        //        .ToList();
+
+        //    if (!selectedCartItems.Any())
+        //    {
+        //        return BadRequest("No items selected for checkout.");
+        //    }
+
+        //    // Calculate total amount
+        //    decimal totalAmount = 0;
+        //    foreach (var item in selectedCartItems)
+        //    {
+        //        var product = await _context.Packages.FirstOrDefaultAsync(p => p.PackageId == item.ProductId);
+        //        if (product == null) continue;
+        //        totalAmount += item.Quantity * product.Price;
+        //    }
+
+        //    // Step 1: Create a Bkash payment request
+        //    var bkashPaymentResponse = await CreateBkashPayment(totalAmount);
+        //    if (!bkashPaymentResponse.IsSuccess)
+        //    {
+        //        return BadRequest("Failed to initiate Bkash payment.");
+        //    }
+
+        //    // Step 2: Redirect the user to Bkash payment page (frontend will handle this)
+        //    return Ok(new
+        //    {
+        //        paymentUrl = bkashPaymentResponse.PaymentUrl,
+        //        message = "Redirect to Bkash payment page."
+        //    });
+        //}
+
+        //private async Task<BkashPaymentResponse> CreateBkashPayment(decimal amount)
+        //{
+        //    // Replace with your Bkash API credentials
+        //    var appKey = "your_app_key";
+        //    var appSecret = "your_app_secret";
+        //    var username = "your_username";
+        //    var password = "your_password";
+
+        //    // Step 1: Get Bkash token
+        //    var tokenResponse = await GetBkashToken(appKey, appSecret, username, password);
+        //    if (string.IsNullOrEmpty(tokenResponse?.IdToken))
+        //    {
+        //        return new BkashPaymentResponse { IsSuccess = false, Message = "Failed to get Bkash token." };
+        //    }
+
+        //    // Step 2: Create payment request
+        //    var paymentRequest = new
+        //    {
+        //        mode = "0011", // Payment mode
+        //        payerReference = "user_id", // Replace with user ID or reference
+        //        callbackURL = "https://yourdomain.com/api/order/bkash-callback", // Callback URL
+        //        amount = amount,
+        //        currency = "BDT",
+        //        intent = "sale",
+        //        merchantInvoiceNumber = Guid.NewGuid().ToString() // Unique invoice number
+        //    };
+
+        //    using (var httpClient = new HttpClient())
+        //    {
+        //        httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokenResponse.IdToken);
+        //        var response = await httpClient.PostAsJsonAsync("https://api.bkash.com/v1.2.0-beta/checkout/payment/create", paymentRequest);
+        //        if (!response.IsSuccessStatusCode)
+        //        {
+        //            return new BkashPaymentResponse { IsSuccess = false, Message = "Failed to create Bkash payment." };
+        //        }
+
+        //        var paymentResponse = await response.Content.ReadFromJsonAsync<BkashPaymentResponse>();
+        //        return paymentResponse;
+        //    }
+        //}
+
+        //private async Task<BkashTokenResponse> GetBkashToken(string appKey, string appSecret, string username, string password)
+        //{
+        //    using (var httpClient = new HttpClient())
+        //    {
+        //        var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}"));
+        //        httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", authString);
+
+        //        var tokenRequest = new
+        //        {
+        //            app_key = appKey,
+        //            app_secret = appSecret
+        //        };
+
+        //        var response = await httpClient.PostAsJsonAsync("https://api.bkash.com/v1.2.0-beta/checkout/token/grant", tokenRequest);
+        //        if (!response.IsSuccessStatusCode)
+        //        {
+        //            return null;
+        //        }
+
+        //        return await response.Content.ReadFromJsonAsync<BkashTokenResponse>();
+        //    }
+        //}
+
+        //public class BkashTokenResponse
+        //{
+        //    public string IdToken { get; set; }
+        //}
+
+        //public class BkashPaymentResponse
+        //{
+        //    public bool IsSuccess { get; set; }
+        //    public string PaymentUrl { get; set; }
+        //    public string Message { get; set; }
+        //}
+
+
+
+
+
+
+        ////CallBack
+        //[HttpPost("bkash-callback")]
+        //public async Task<IActionResult> BkashCallback([FromBody] BkashCallbackModel callbackData)
+        //{
+        //    // Verify the payment status
+        //    if (callbackData.Status != "success")
+        //    {
+        //        return BadRequest("Payment failed.");
+        //    }
+
+        //    // Step 1: Execute the payment
+        //    var executeResponse = await ExecuteBkashPayment(callbackData.PaymentID);
+        //    if (!executeResponse.IsSuccess)
+        //    {
+        //        return BadRequest("Failed to execute payment.");
+        //    }
+
+        //    // Step 2: Create the order
+        //    var user = await GetCurrentUserAsync();
+        //    if (user == null || user.CustomerData == null)
+        //    {
+        //        return Unauthorized();
+        //    }
+
+        //    var order = new Order
+        //    {
+        //        CustomerId = user.Id,
+        //        OrderDate = DateTime.UtcNow,
+        //        TotalAmount = (float)executeResponse.Amount,
+        //        IsPaid = true,
+        //        IsShipped = false
+        //    };
+
+        //    _context.Orders.Add(order);
+        //    await _context.SaveChangesAsync();
+
+        //    return Ok(new { message = "Payment successful.", orderId = order.OrderId });
+        //}
+
+        //private async Task<BkashExecuteResponse> ExecuteBkashPayment(string paymentId)
+        //{
+        //    using (var httpClient = new HttpClient())
+        //    {
+        //        var tokenResponse = await GetBkashToken("your_app_key", "your_app_secret", "your_username", "your_password");
+        //        if (string.IsNullOrEmpty(tokenResponse?.IdToken))
+        //        {
+        //            return new BkashExecuteResponse { IsSuccess = false };
+        //        }
+
+        //        httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokenResponse.IdToken);
+        //        var response = await httpClient.PostAsJsonAsync("https://api.bkash.com/v1.2.0-beta/checkout/payment/execute", new { paymentID = paymentId });
+        //        if (!response.IsSuccessStatusCode)
+        //        {
+        //            return new BkashExecuteResponse { IsSuccess = false };
+        //        }
+
+        //        return await response.Content.ReadFromJsonAsync<BkashExecuteResponse>();
+        //    }
+        //}
+
+        //public class BkashCallbackModel
+        //{
+        //    public string PaymentID { get; set; }
+        //    public string Status { get; set; }
+        //}
+
+        //public class BkashExecuteResponse
+        //{
+        //    public bool IsSuccess { get; set; }
+        //    public decimal Amount { get; set; }
+        //}
+
+
+
+        ///////////////////////////Codes for bKash payment end//////////////////////////////
+        ///                 Just replace the previous CartCkeckout method                ///
+        ///////////////////////////Codes for bKash payment end//////////////////////////////
     }
 }

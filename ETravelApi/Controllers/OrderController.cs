@@ -68,7 +68,7 @@ namespace ETravelApi.Controllers
 
         [HttpPost("cart-checkout")]
         public async Task<IActionResult> CartCheckout([FromBody] int[] selectedCartItemsId)
-        {       //https://chatgpt.com/c/67c21133-2b44-8002-88a4-7576bdcc3ad1 
+        {       //Payment guide: https://chatgpt.com/c/67c21133-2b44-8002-88a4-7576bdcc3ad1 
             var user = await GetCurrentUserAsync();
             if (user == null || user.CustomerData == null)
             {

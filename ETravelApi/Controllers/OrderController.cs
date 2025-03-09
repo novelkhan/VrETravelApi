@@ -66,6 +66,8 @@ namespace ETravelApi.Controllers
         //}
 
 
+
+        //https://chat.deepseek.com/a/chat/s/320a9b23-f159-4589-a616-e1db1dff6476
         [HttpPost("cart-checkout")]
         public async Task<IActionResult> CartCheckout([FromBody] int[] selectedCartItemsId)
         {       //Payment guide: https://chatgpt.com/c/67c21133-2b44-8002-88a4-7576bdcc3ad1 

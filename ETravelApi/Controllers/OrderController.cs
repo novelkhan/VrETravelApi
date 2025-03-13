@@ -94,7 +94,7 @@ namespace ETravelApi.Controllers
             var order = new Order
             {
                 CustomerId = user.Id,
-                OrderDate = DateTime.UtcNow,
+                OrderDate = DateTime.UtcNow.AddHours(6),
                 OrderItems = new List<OrderItem>(),
                 TotalAmount = 0,
                 IsPaid = true,
@@ -187,7 +187,7 @@ namespace ETravelApi.Controllers
             var order = new Order
             {
                 CustomerId = user.Id,
-                OrderDate = DateTime.UtcNow,
+                OrderDate = DateTime.UtcNow.AddHours(6),
                 OrderItems = new List<OrderItem>
                 {
                     new OrderItem

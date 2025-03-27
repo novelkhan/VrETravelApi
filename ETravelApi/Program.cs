@@ -156,7 +156,7 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 app.UseCors(opt =>
 {
-    opt.AllowAnyHeader().AllowAnyMethod().AllowCredentials().WithOrigins(builder.Configuration["JWT:ClientUrl"]);
+    opt.AllowAnyHeader().AllowAnyMethod().AllowCredentials().WithOrigins(builder.Configuration["JWT:Client1Url"]).WithOrigins(builder.Configuration["JWT:Client2Url"]);
 });
 
 if (app.Environment.IsDevelopment())
